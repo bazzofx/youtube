@@ -13,6 +13,7 @@
     powershell -ExecutionPolicy Bypass -File .\makeShort.ps1
     powershell -ExecutionPolicy Bypass -File .\makeShort.ps1 -Duration 45 -MusicStart 30
     powershell -ExecutionPolicy Bypass -File .\makeShort.ps1 -Background bg_zen_1.jpg -Music "video1\songs\song (1).mp3" -Duration 30
+    powershell -ExecutionPolicy Bypass -File .\makeShort.ps1 -Scope
 #>
 param(
     [string]$QuoteFile = "",        # default: shorts\quotes.txt (first non-comment line)
@@ -22,6 +23,7 @@ param(
     [int]$Duration = 45,
     [string]$Title = "",            # output name base (default: first words of the quote)
     [string]$Font = "",             # fontfile path (default: Segoe UI Light)
+    [switch]$Scope,                 # overlay an audio-reactive polar vectorscope
     [switch]$Fast
 )
 
@@ -63,7 +65,9 @@ foreach ($w in $words) {
 }
 if ($current) { $lines += $current }
 $quoteFile = Join-Path $workDir "quote.txt"
-Set-Content -Path $quoteFile -Value ($lines -join "`n") -Encoding UTF8
+# IMPORTANT: no trailing newline - drawtext's textfile renders NOTHING if the
+# file ends with CRLF (Set-Content appends one by default; use -NoNewline)
+Set-Content -Path $quoteFile -Value ($lines -join "`n") -Encoding UTF8 -NoNewline
 
 # --- background ------------------------------------------------------------
 if ($Background) {
@@ -123,22 +127,35 @@ $crf    = if ($Fast) { "23" } else { "19" }
 
 $vf = "[0:v]scale=2160:3840:force_original_aspect_ratio=increase,crop=2160:3840," +
       "eq=contrast=1.05:saturation=1.1," +
-      "zoompan=z='min(1+0.15*on/$totalFrames,1.2)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${totalFrames}:s=1080x1920:fps=30," +
-      "vignette=PI/6," +
-      "drawtext=fontfile=shorts/fonts/font.ttf:textfile=shorts/work/quote.txt:fontsize=72:fontcolor=white:" +
-      "borderw=2:bordercolor=black@0.45:shadowx=2:shadowy=2:shadowcolor=black@0.6:" +
-      "line_spacing=14:x=(w-text_w)/2:y=(h-text_h)/2:" +
-      "alpha='clip((t-1.5)/1,0,1)*clip(($Duration-1.5-t)/1,0,1)'," +
-      "fade=t=in:st=0:d=0.5,fade=t=out:st=${fadeOutStart}:d=0.5,format=yuv420p[v]"
+      "zoompan=z='min(1+0.15*on/$totalFrames,1.2)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${totalFrames}:s=1080x1920:fps=30[bg]"
+
+if ($Scope) {
+    # audio-reactive polar vectorscope, screen-blended over the background
+    # (dark scope background stays transparent-ish; orange lines glow on top)
+    $audioMap = "[amout]"
+    $vf += ";[1:a]asplit=2[am][asc];" +
+           "[am]volume=0.25,afade=t=in:st=0:d=2,afade=t=out:st=${audioFadeOut}:d=2[amout];" +
+           "[asc]avectorscope=m=polar:mirror=x:draw=line:s=1080x1920:r=30:zoom=5:rc=165:gc=82:bc=0:rf=5:gf=10:bf=15[scope];" +
+           "[bg][scope]blend=all_mode=screen"
+} else {
+    $audioMap = "1:a"
+    $vf += ";[bg]null"
+}
+$vf += ",vignette=PI/6," +
+       "drawtext=fontfile=shorts/fonts/font.ttf:textfile=shorts/work/quote.txt:fontsize=72:fontcolor=white:" +
+       "borderw=2:bordercolor=black@0.45:shadowx=2:shadowy=2:shadowcolor=black@0.6:" +
+       "line_spacing=14:x=(w-text_w)/2:y=(h-text_h)/2:" +
+       "alpha='clip((t-1.5)/1,0,1)*clip(($Duration-1.5-t)/1,0,1)'," +
+       "fade=t=in:st=0:d=0.5,fade=t=out:st=${fadeOutStart}:d=0.5,format=yuv420p[v]"
 
 $ffargs = @("-y")
 $ffargs += @("-i", $bgFile)
 $ffargs += @("-stream_loop", "-1", "-ss", $MusicStart, "-i", $Music)
 $ffargs += @("-filter_complex", $vf)
-$ffargs += @("-map", "[v]", "-map", "1:a")
+$ffargs += @("-map", "[v]", "-map", $audioMap)
 $ffargs += @("-c:v", "libx264", "-preset", $preset, "-crf", $crf, "-pix_fmt", "yuv420p", "-r", "30")
 $ffargs += @("-c:a", "aac", "-b:a", "192k")
-$ffargs += @("-af", "volume=0.25,afade=t=in:st=0:d=2,afade=t=out:st=${audioFadeOut}:d=2")
+if (-not $Scope) { $ffargs += @("-af", "volume=0.25,afade=t=in:st=0:d=2,afade=t=out:st=${audioFadeOut}:d=2") }
 $ffargs += @("-t", $Duration, "-movflags", "+faststart")
 $ffargs += @($outFile)
 
@@ -154,6 +171,7 @@ function Invoke-FFmpeg([string[]]$ArgsList, [string]$ErrLog) {
 Write-Host "Quote     : $quote"
 Write-Host "Background: $bgFile"
 Write-Host "Music     : $Music (start $MusicStart s)"
+Write-Host "Scope     : $(if ($Scope) { 'ON - polar vectorscope' } else { 'off' })"
 Write-Host "Duration  : $Duration s | Font: $Font"
 Write-Host "Output    : $outFile"
 Write-Host "Rendering..."
