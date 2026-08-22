@@ -16,8 +16,21 @@ _tools\makeShort.ps1 -Background bg_zen_1.jpg -Music "video1\songs\song (1).mp3"
 ```
 
 Options: `-QuoteFile`, `-Background`, `-Music`, `-MusicStart` (seconds into the
-song), `-Duration`, `-Title`, `-Font`, `-Scope` (audio-reactive polar
-vectorscope overlay), `-Fast` (ultrafast preview).
+song), `-Duration`, `-Title`, `-Font`, `-Fast` (ultrafast preview).
+
+Scope options (with `-Scope`):
+- `-ScopeColor #RRGGBB` — line/ring color (default `#A55200` burnt orange)
+- `-ScopeFade #RRGGBB` — trail color (default `#050A0F` near-black)
+- `-ScopeZoom <n>` — pattern zoom (default 5)
+- `-ScopeMode polar|lissajous|lissajous_xy` (default polar)
+- `-ScopeDot` — draw dots instead of lines
+- `-ScopeNoMirror` — disable the mirrored look
+
+Example: `-Scope -ScopeColor "#4FC3F7" -ScopeZoom 3 -ScopeDot`
+
+**Fonts:** drop any `.ttf` into `_library\fonts\` — the script uses the first one
+alphabetically, or pick one with `-Font EagleLake-Regular.ttf`. Falls back to
+Segoe UI Light if the folder is empty.
 
 Defaults: background = first image in `_library\backgrounds`, music = first mp3
 in `shorts\music\` (then `_library\songs\`), quote = first line of `quotes.txt`,

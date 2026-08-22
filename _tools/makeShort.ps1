@@ -14,6 +14,7 @@
     powershell -ExecutionPolicy Bypass -File .\makeShort.ps1 -Duration 45 -MusicStart 30
     powershell -ExecutionPolicy Bypass -File .\makeShort.ps1 -Background bg_zen_1.jpg -Music "video1\songs\song (1).mp3" -Duration 30
     powershell -ExecutionPolicy Bypass -File .\makeShort.ps1 -Scope
+    powershell -ExecutionPolicy Bypass -File .\makeShort.ps1 -Scope -ScopeColor "#4FC3F7" -ScopeZoom 3 -ScopeDot
 #>
 param(
     [string]$QuoteFile = "",        # default: shorts\quotes.txt (first non-comment line)
@@ -22,8 +23,14 @@ param(
     [int]$MusicStart = 20,          # seconds into the song to start
     [int]$Duration = 45,
     [string]$Title = "",            # output name base (default: first words of the quote)
-    [string]$Font = "",             # fontfile path (default: Segoe UI Light)
-    [switch]$Scope,                 # overlay an audio-reactive polar vectorscope
+    [string]$Font = "",             # font path (default: first .ttf in _library\fonts, else Segoe UI Light)
+    [switch]$Scope,                 # overlay an audio-reactive vectorscope
+    [string]$ScopeColor = "#A55200",# scope ring color, hex RRGGBB (default burnt orange)
+    [string]$ScopeFade = "#050A0F", # scope trail color, hex RRGGBB (default near-black)
+    [int]$ScopeZoom = 5,            # scope pattern zoom factor
+    [string]$ScopeMode = "polar",   # polar | lissajous | lissajous_xy
+    [switch]$ScopeDot,              # draw dots instead of lines
+    [switch]$ScopeNoMirror,         # disable the mirror=x look
     [switch]$Fast
 )
 
@@ -95,13 +102,24 @@ if (-not $Music) {
 if (-not $Music -or -not (Test-Path $Music)) { throw "No music file found. Pass -Music or add an mp3 to shorts\music." }
 
 # --- font ------------------------------------------------------------------
+# priority: -Font param (path or filename in _library\fonts) ->
+#           first .ttf in _library\fonts -> Windows system fonts
+if (-not $Font) {
+    $custom = Get-ChildItem (Join-Path $root "_library\fonts") -File -Filter *.ttf -ErrorAction SilentlyContinue |
+        Sort-Object Name | Select-Object -First 1
+    if ($custom) { $Font = $custom.FullName }
+} elseif (-not (Test-Path $Font)) {
+    # -Font given as a bare filename -> look inside _library\fonts
+    $inLib = Join-Path $root "_library\fonts\$Font"
+    if (Test-Path $inLib) { $Font = $inLib }
+}
 if (-not $Font) {
     $Font = foreach ($cand in @("segoeuil.ttf", "segoeui.ttf", "georgia.ttf", "arial.ttf")) {
         $p = Join-Path $env:WINDIR "Fonts\$cand"
         if (Test-Path $p) { $p; break }
     }
 }
-if (-not $Font -or -not (Test-Path $Font)) { throw "No usable font found. Pass -Font <path to .ttf>." }
+if (-not $Font -or -not (Test-Path $Font)) { throw "No usable font found. Put a .ttf in _library\fonts or pass -Font <path>." }
 
 # --- title -----------------------------------------------------------------
 if (-not $Title) {
@@ -130,12 +148,22 @@ $vf = "[0:v]scale=2160:3840:force_original_aspect_ratio=increase,crop=2160:3840,
       "zoompan=z='min(1+0.15*on/$totalFrames,1.2)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${totalFrames}:s=1080x1920:fps=30[bg]"
 
 if ($Scope) {
-    # audio-reactive polar vectorscope, screen-blended over the background
-    # (dark scope background stays transparent-ish; orange lines glow on top)
+    # audio-reactive vectorscope, screen-blended over the background
+    # (dark scope background stays transparent-ish; colored lines glow on top)
+    if ($ScopeMode -notin @("polar", "lissajous", "lissajous_xy")) {
+        throw "ScopeMode must be polar, lissajous or lissajous_xy (got: $ScopeMode)"
+    }
+    $sc = $ScopeColor.Trim().TrimStart('#'); if ($sc.Length -ne 6) { throw "ScopeColor must be #RRGGBB (got: $ScopeColor)" }
+    $sf = $ScopeFade.Trim().TrimStart('#');  if ($sf.Length -ne 6) { throw "ScopeFade must be #RRGGBB (got: $ScopeFade)" }
+    $scR = [Convert]::ToInt32($sc.Substring(0, 2), 16); $scG = [Convert]::ToInt32($sc.Substring(2, 2), 16); $scB = [Convert]::ToInt32($sc.Substring(4, 2), 16)
+    $sfR = [Convert]::ToInt32($sf.Substring(0, 2), 16);  $sfG = [Convert]::ToInt32($sf.Substring(2, 2), 16);  $sfB = [Convert]::ToInt32($sf.Substring(4, 2), 16)
+    $scopeMirror = if ($ScopeNoMirror) { "none" } else { "x" }
+    $scopeDraw   = if ($ScopeDot) { "dot" } else { "line" }
+
     $audioMap = "[amout]"
     $vf += ";[1:a]asplit=2[am][asc];" +
            "[am]volume=0.25,afade=t=in:st=0:d=2,afade=t=out:st=${audioFadeOut}:d=2[amout];" +
-           "[asc]avectorscope=m=polar:mirror=x:draw=line:s=1080x1920:r=30:zoom=5:rc=165:gc=82:bc=0:rf=5:gf=10:bf=15[scope];" +
+           "[asc]avectorscope=m=${ScopeMode}:mirror=${scopeMirror}:draw=${scopeDraw}:s=1080x1920:r=30:zoom=${ScopeZoom}:rc=${scR}:gc=${scG}:bc=${scB}:rf=${sfR}:gf=${sfG}:bf=${sfB}[scope];" +
            "[bg][scope]blend=all_mode=screen"
 } else {
     $audioMap = "1:a"
@@ -171,7 +199,7 @@ function Invoke-FFmpeg([string[]]$ArgsList, [string]$ErrLog) {
 Write-Host "Quote     : $quote"
 Write-Host "Background: $bgFile"
 Write-Host "Music     : $Music (start $MusicStart s)"
-Write-Host "Scope     : $(if ($Scope) { 'ON - polar vectorscope' } else { 'off' })"
+Write-Host "Scope     : $(if ($Scope) { "ON - $ScopeMode, ring $ScopeColor" } else { 'off' })"
 Write-Host "Duration  : $Duration s | Font: $Font"
 Write-Host "Output    : $outFile"
 Write-Host "Rendering..."
