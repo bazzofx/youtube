@@ -16,7 +16,8 @@ _tools\makeShort.ps1 -Background bg_zen_1.jpg -Music "video1\songs\song (1).mp3"
 ```
 
 Options: `-QuoteFile`, `-Background`, `-Music`, `-MusicStart` (seconds into the
-song), `-Duration`, `-Title`, `-Font`, `-Fast` (ultrafast preview).
+song), `-Duration`, `-Title`, `-Font`, `-Scope` (audio-reactive polar
+vectorscope overlay), `-Fast` (ultrafast preview).
 
 Defaults: background = first image in `_library\backgrounds`, music = first mp3
 in `shorts\music\` (then `_library\songs\`), quote = first line of `quotes.txt`,
