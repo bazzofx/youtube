@@ -1,0 +1,5 @@
+# ZenWarriorSounds - quotes for shorts
+# One quote per line. Lines starting with # are ignored.
+# makeShort.ps1 uses the FIRST non-comment line.
+
+Breathe in peace. Breathe out everything else.

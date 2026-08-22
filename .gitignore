@@ -25,6 +25,13 @@ Desktop.ini
 # --- Secrets ---
 .env
 
+# --- Runtime font copy (makeShort.ps1 recreates it from the system font) ---
+shorts/fonts/
+
+# --- Shorts: renders and scratch stay local (like videoN work/final) ---
+shorts/final/
+shorts/work/
+
 # --- Notes ---------------------------------------------------
 # _library/backgrounds/  -> tracked (small, visual identity)
 # _library/overlays/     -> tracked (loops; drop with:
