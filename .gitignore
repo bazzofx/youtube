@@ -3,17 +3,7 @@
 # Keeps git for project logic + config, not for media output.
 # ============================================================
 
-# --- Finished renders: 1-hour videos are 1 GB+ (GitHub hard
-#     limit is 100 MB per file - these can NEVER be pushed) ---
-video*/final/
-
-# --- Work/scratch: master chunks, previews, ffmpeg logs,
-#     temp bat files ---
-video*/work/
-
-# --- Music: per-project copies AND the master library.
-#     Large, and much of it is licensed audio - keep out of git ---
-video*/songs/
+video*
 _library/songs/
 
 # --- OS / editor junk ---
