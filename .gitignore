@@ -1,0 +1,33 @@
+# ============================================================
+# ZenWarriorSounds - what NOT to push to GitHub
+# Keeps git for project logic + config, not for media output.
+# ============================================================
+
+# --- Finished renders: 1-hour videos are 1 GB+ (GitHub hard
+#     limit is 100 MB per file - these can NEVER be pushed) ---
+video*/final/
+
+# --- Work/scratch: master chunks, previews, ffmpeg logs,
+#     temp bat files ---
+video*/work/
+
+# --- Music: per-project copies AND the master library.
+#     Large, and much of it is licensed audio - keep out of git ---
+video*/songs/
+_library/songs/
+
+# --- OS / editor junk ---
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.log
+
+# --- Secrets ---
+.env
+
+# --- Notes ---------------------------------------------------
+# _library/backgrounds/  -> tracked (small, visual identity)
+# _library/overlays/     -> tracked (loops; drop with:
+#                            git rm -r --cached _library/overlays
+#                            and add _library/overlays/ above)
+# publish/               -> tracked (thumbnails/titles/descriptions)

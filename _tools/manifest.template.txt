@@ -1,0 +1,32 @@
+# ============================================================
+# ZenWarriorSounds - video manifest
+#
+# How to use:
+#   1) Put the songs you want into the "songs" folder next to
+#      this file (copies from _library\songs).
+#   2) Backgrounds and overlays are NEVER copied - they live in
+#      _library\backgrounds and _library\overlays. Just type the
+#      filename below and the build script finds it in the library.
+#   3) Set the options below, then list each song on its own line
+#      (bare filename is fine - the script checks songs\).
+#   4) Build:  _tools\mergeMP4   (or _tools\mergeMP4 video2)
+#      Format (default YouTube 1920x1080):
+#          _tools\mergeMP4 video2 -Instagram     -> 1080x1920 portrait (9:16)
+#      1-hour video (repeat to at least 60 min):
+#          _tools\mergeMP4 video2 -Loop          -> final\1_hour_<title>_<date>_youtube.mp4
+#      Preview first:  _tools\mergeMP4 video2 -Minutes 5
+#      Quick preview:  _tools\mergeMP4 video2 -Minutes 5 -Fast
+#
+# ============================================================
+
+title = my_video_title
+background = bg1.png
+# overlay = bookeeh.mp4                      # one overlay
+# overlay = bookeeh.mp4, petals_falling.mp4  # several, comma-separated (stacked)
+# crossfade = 3
+# target_duration = 3600
+#   If target_duration is longer than your songs, the build renders the
+#   song set once and loops the video (stream copy, no re-encode) to fill
+#   the time - so a 1-hour video only encodes the song length once.
+
+songs:
