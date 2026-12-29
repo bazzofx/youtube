@@ -1,0 +1,13 @@
+# Only for Docker Desktop on a PC. Docker can't see mapped drives such as Y: (it mounts an empty folder instead),
+# so this connects to the network share directly, with NAS_USER and NAS_PASSWORD from docker/.env.
+services:
+  review:
+    volumes: !override
+      - project:/project
+volumes:
+  project:
+    driver: local
+    driver_opts:
+      type: cifs
+      device: ${NAS_SHARE:?Set NAS_SHARE in docker/.env}
+      o: "username=${NAS_USER:?Set NAS_USER in docker/.env},password=${NAS_PASSWORD:?Set NAS_PASSWORD in docker/.env},vers=3.0,uid=${PUID:-99},gid=${PGID:-100},file_mode=0666,dir_mode=0777"

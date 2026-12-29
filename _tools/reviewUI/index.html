@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zen Warrior Sounds review</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%23c93a2b'/%3E%3Cpath d='M4 8.5l3 3 5-7' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<style>
+  /* Smoked glass over the artwork that is next in line. Red only ever means "approved". */
+  :root {
+    --ink: #0e141b; --snow: #f6f8fa; --haze: #c3ccd5; --seal: #c93a2b; --focus: #a8dcff;
+    --pane: rgb(16 23 31 / .5); --pane-solid: #1b242e; --lift: rgb(255 255 255 / .09); --lift-more: rgb(255 255 255 / .17);
+    --edge: rgb(255 255 255 / .14); --glint: inset 0 1px 0 rgb(255 255 255 / .22);
+    --quote: "Palatino Linotype", Palatino, "Book Antiqua", serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; gap: 14px; padding: 18px 22px 20px;
+         background: var(--ink); color: var(--snow); font: 15px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  button, input { font: inherit; color: inherit; }
+  button { border: 0; background: none; cursor: pointer; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  #ambient { position: fixed; inset: -90px; z-index: -1; background: var(--ink) center/cover; filter: blur(48px) saturate(1.25) brightness(.62); transition: background-image .8s; }
+  #grain { position: fixed; inset: 0; z-index: 9; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+           background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .glass { background: var(--pane); border: 1px solid var(--edge); box-shadow: var(--glint); backdrop-filter: blur(22px) saturate(1.3); }
+
+  body > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 0 4px; }
+  h1 { font-size: 20px; font-weight: 600; line-height: 1.2; margin: 0; }
+  .segments { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgb(0 0 0 / .24); }
+  .segments button { padding: 5px 14px; border-radius: 9px; color: var(--haze); }
+  .segments button:hover:enabled { color: var(--snow); }
+  .segments button[aria-pressed=true] { background: var(--lift-more); color: var(--snow); box-shadow: var(--glint); }
+  .segments button:disabled { opacity: .45; cursor: default; }
+  .soft { padding: 6px 14px; border-radius: 10px; background: var(--lift); }
+  .soft:hover:enabled { background: var(--lift-more); }
+  .soft:disabled { opacity: .45; cursor: default; }
+  .notice { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0; padding: 10px 16px; border-radius: 14px; }
+
+  /* make */
+  #make { border-radius: 20px; }
+  #make.target { outline: 2px dashed var(--snow); outline-offset: -6px; background: rgb(255 255 255 / .14); }
+  #start { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 12px 12px 12px 20px; }
+  #start p { margin: 0; color: var(--haze); }
+  #form { display: grid; grid-template-columns: 250px minmax(0, 1fr) minmax(0, 1fr); gap: 8px 28px; padding: 18px 20px; align-items: start; }
+  #crop { height: 212px; display: grid; place-items: center; }
+  #crop > * { height: 212px; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 12px; background: rgb(0 0 0 / .3); display: block; transition: height .25s, aspect-ratio .25s; }
+  #make.long #crop > * { height: 140px; aspect-ratio: 16 / 9; }
+  #crop > button { padding: 12px; color: var(--haze); border: 1px dashed rgb(255 255 255 / .35); font-size: 14px; }
+  #form label, #form h3 { display: block; margin: 14px 0 5px; font-size: 14px; font-weight: 400; color: var(--haze); }
+  #form h3:first-child { margin-top: 0; }
+  #title { width: 100%; padding: 9px 13px; border-radius: 10px; border: 1px solid var(--edge); background: rgb(0 0 0 / .26); }
+  #songs { list-style: none; margin: 0 0 8px; padding: 0; max-height: 108px; overflow-y: auto; scrollbar-width: thin; }
+  #songs li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 1px 0; }
+  #songs span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #songs button { flex: none; padding: 3px 9px; border-radius: 8px; color: var(--haze); } #songs button:hover { color: var(--snow); background: var(--lift); }
+  #form .say { margin: 0 0 8px; font-size: 14px; color: var(--haze); }
+  #finish { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
+  #generate { padding: 9px 22px; border-radius: 11px; font-weight: 600; background: var(--snow); color: var(--ink); }
+  #generate:hover:enabled { background: #fff; } #generate:disabled { opacity: .4; cursor: default; }
+  #problem { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; background: rgb(0 0 0 / .4); }
+
+  progress { display: block; width: 100%; height: 5px; appearance: none; border: 0; border-radius: 3px; background: rgb(255 255 255 / .16); overflow: hidden; }
+  progress::-webkit-progress-bar { background: rgb(255 255 255 / .16); }
+  progress::-webkit-progress-value { background: var(--snow); border-radius: 3px; transition: width .6s; }
+  progress::-moz-progress-bar { background: var(--snow); }
+  progress:indeterminate { background: linear-gradient(90deg, transparent, var(--snow), transparent) 0 0 / 40% 100% no-repeat rgb(255 255 255 / .16); animation: slide 1.6s linear infinite; }
+  progress:indeterminate::-webkit-progress-bar { background: none; }
+  @keyframes slide { from { background-position: -70% 0; } to { background-position: 170% 0; } }
+
+  /* board */
+  #board { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(276px, 1fr); gap: 14px; overflow-x: auto; }
+  .column { min-height: 0; display: flex; flex-direction: column; border-radius: 20px; }
+  .column > header { padding: 15px 18px 10px; }
+  .column h2 { font-size: 16px; font-weight: 600; line-height: 1.3; margin: 0; }
+  .column h2 span { font-weight: 400; color: var(--haze); margin-left: 7px; }
+  .cards { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .28) transparent; margin: 0; padding: 2px 10px 10px; list-style: none; }
+  .column.target { outline: 2px dashed var(--haze); outline-offset: -6px; }
+  .column.target.over { outline: 2px solid var(--snow); background: rgb(255 255 255 / .16); }
+  .dragging .column:not(.target) { opacity: .5; }
+  .none { padding: 8px; color: var(--haze); }
+
+  .card { display: grid; grid-template-columns: 84px minmax(0, 1fr); margin-bottom: 8px; background: var(--lift); border-radius: 14px; overflow: hidden; }
+  .card[draggable=true] { cursor: grab; }
+  .card.lifted { opacity: .35; }
+  .card.saving { opacity: .7; }
+  .pic { position: relative; grid-row: span 2; min-height: 149px; background: rgb(0 0 0 / .25); }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .card.wide { grid-template-columns: minmax(0, 1fr); }
+  .card.wide .pic { grid-row: auto; min-height: 0; aspect-ratio: 16 / 9; }
+  .seal { position: absolute; right: 6px; bottom: 6px; padding: 5px 7px; background: var(--seal); color: #fff; border-radius: 3px;
+          font: 700 12px/1 var(--quote); transform: rotate(-7deg); }
+  .open { display: block; padding: 11px 14px 4px; color: inherit; text-decoration: none; cursor: pointer; }
+  .open .words { font: 16px/1.35 var(--quote); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .open[tabindex]:hover .words, a.open:hover .words { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .open small { display: block; margin-top: 4px; font-size: 13px; color: var(--haze); overflow-wrap: anywhere; }
+  .open:focus-visible { outline-offset: -3px; }
+  .job .open { cursor: default; }
+  .job progress { margin-top: 12px; }
+  .moves { align-self: end; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 14px 12px; }
+
+  /* player */
+  dialog { width: min(1080px, 94vw); height: min(860px, 94vh); max-width: none; max-height: none; padding: 0; border-radius: 22px; color: var(--snow); overflow: hidden; }
+  dialog.glass { background: rgb(16 23 31 / .72); }
+  dialog::backdrop { background: rgb(6 10 14 / .5); backdrop-filter: blur(6px); }
+  #inside { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); }
+  #inside:focus { outline: none; }
+  #frame { position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; background: rgb(0 0 0 / .45); }
+  #player { width: 100%; height: 100%; min-height: 0; object-fit: contain; display: block; }
+  .stamp { position: absolute; top: 50%; left: 50%; padding: 14px 20px; background: var(--seal); color: #fff; border-radius: 5px;
+           font: 700 34px/1 var(--quote); transform: translate(-50%, -50%) rotate(-7deg); pointer-events: none; }
+  .stamp.press { animation: press .22s cubic-bezier(.3, 0, .2, 1); }
+  .seal.press { animation: press-small .22s cubic-bezier(.3, 0, .2, 1); }
+  @keyframes press { from { transform: translate(-50%, -50%) rotate(-12deg) scale(1.9); opacity: 0; } }
+  @keyframes press-small { from { transform: rotate(-12deg) scale(2.2); opacity: 0; } }
+  #details { overflow-y: auto; scrollbar-width: thin; padding: 16px 24px 24px; }
+  #close { display: block; margin: 0 -8px 12px auto; }
+  #words { font: 700 26px/1.3 var(--quote); margin: 0 0 20px; text-wrap: balance; overflow-wrap: anywhere; }
+  #act { width: 100%; padding: 13px; border-radius: 13px; font-size: 17px; font-weight: 600; background: var(--seal); color: #fff; box-shadow: var(--glint); }
+  #act:hover:enabled { background: #b33124; }
+  #act.back { background: var(--lift-more); } #act.back:hover:enabled { background: rgb(255 255 255 / .25); }
+  #act:disabled { opacity: .5; cursor: default; }
+  #skip { width: 100%; padding: 10px; margin-top: 8px; border-radius: 13px; color: var(--haze); }
+  #skip:hover { color: var(--snow); background: var(--lift); }
+  .hint { color: var(--haze); font-size: 13px; margin: 14px 0 0; }
+  kbd { font: inherit; padding: 0 5px; border: 1px solid rgb(255 255 255 / .4); border-radius: 4px; }
+  dl { margin: 22px 0 0; } dt { color: var(--haze); font-size: 13px; } dd { margin: 0 0 12px; overflow-wrap: anywhere; }
+
+  #toast { position: fixed; left: 50%; transform: translateX(-50%); width: max-content; bottom: 28px; display: flex; gap: 16px; align-items: center;
+           max-width: min(440px, calc(100vw - 32px)); padding: 11px 18px; background: var(--snow); color: var(--ink); border-radius: 14px; z-index: 10; }
+  dialog #toast { position: absolute; left: auto; right: 16px; bottom: 16px; transform: none; max-width: 328px; }
+  #toast button { font-weight: 700; text-decoration: underline; padding: 4px; }
+
+  @media (max-width: 1000px) { #form { grid-template-columns: 180px minmax(0, 1fr); } #form > :last-child { grid-column: 2; } #make.long #crop > * { height: 100px; } }
+  @media (max-width: 760px), (max-height: 620px) { body { height: auto; min-height: 100vh; overflow: auto; } #board { flex: none; height: 88vh; } }
+  @media (max-width: 760px) {
+    body { padding: 14px; }
+    #form { grid-template-columns: minmax(0, 1fr); } #form > :last-child { grid-column: 1; }
+    #board { grid-auto-columns: 86vw; scroll-snap-type: x mandatory; }
+    .column { scroll-snap-align: start; }
+    dialog { width: 100vw; height: 100dvh; border-radius: 0; }
+    #inside { display: block; overflow-y: auto; } #frame { height: 60dvh; } #details { overflow: visible; }
+  }
+  @media (prefers-reduced-motion: reduce) { .stamp.press, .seal.press { animation: none; } progress:indeterminate { animation-duration: 6s; } #ambient, #crop > * { transition: none; } }
+  @media (prefers-reduced-transparency: reduce) { .glass, dialog.glass { background: var(--pane-solid); backdrop-filter: none; } #grain { display: none; } }
+</style>
+</head>
+<body>
+<div id="ambient"></div>
+<div id="grain"></div>
+<header>
+  <h1>Zen Warrior Sounds</h1>
+  <div class="segments" id="kinds" role="group" aria-label="Show"></div>
+</header>
+<section id="make" class="glass" aria-label="Make a short or a video">
+  <div id="start">
+    <p>Drop a picture here to turn it into a short or a long video. Drop music with it to use your own.</p>
+    <button class="soft" id="choose">Choose files</button>
+  </div>
+  <div id="form" hidden>
+    <div id="crop"></div>
+    <div>
+      <div class="segments" id="make-kind" role="group" aria-label="What to make"></div>
+      <label for="title" id="title-label"></label>
+      <input id="title" maxlength="200" autocomplete="off">
+      <div id="length-box"><h3 id="length-label">Length</h3><div class="segments" id="length" role="group" aria-labelledby="length-label"></div></div>
+    </div>
+    <div>
+      <h3>Music</h3>
+      <ul id="songs"></ul>
+      <p class="say" id="music-say"></p>
+      <button class="soft" id="add-music">Add music</button>
+      <div id="finish"><button id="generate"></button><button class="soft" id="clear">Clear</button></div>
+      <progress id="sending" max="1" hidden aria-label="Uploading" style="margin-top:12px"></progress>
+      <p id="problem" role="alert" hidden></p>
+    </div>
+  </div>
+  <input type="file" id="files" multiple hidden>
+</section>
+<p class="notice glass" id="notice" role="status" hidden><span></span><button class="soft">Add to tracker</button></p>
+<main id="board"></main>
+
+<dialog id="viewer" class="glass" aria-labelledby="words"><div id="inside" tabindex="-1">
+  <div id="frame">
+    <video id="player" controls preload="metadata" playsinline></video>
+    <div class="stamp" id="stamp" hidden>Approved</div>
+  </div>
+  <section id="details">
+    <button id="close" class="soft">Close</button>
+    <h2 id="words"></h2>
+    <button id="act"></button>
+    <button id="skip">Skip to next</button>
+    <p class="hint" id="after"></p>
+    <p class="hint"><kbd>A</kbd> approve &nbsp; <kbd>↓</kbd> next &nbsp; <kbd>↑</kbd> previous &nbsp; <kbd>Space</kbd> play or pause</p>
+    <dl id="facts"></dl>
+  </section>
+</div></dialog>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const REVIEW = 'ready-for-review', READY = 'ready-to-upload', DONE = 'done', FAILED = 'failed';
+const COLUMNS = [
+  { status: 'making', name: 'Making', optional: true },
+  { status: REVIEW, name: 'To review', none: 'Nothing to review. Drop a picture above to make something new.' },
+  { status: READY, name: 'Approved', none: 'Drag a card here to approve it. The next upload run takes the lowest number first.' },
+  { status: FAILED, name: 'Failed', optional: true },
+  { status: DONE, name: 'Uploaded', none: 'Nothing uploaded yet.' },
+];
+// What a move does: from status -> to status
+const MOVES = { [REVIEW]: { [READY]: 'approve' }, [READY]: { [REVIEW]: 'unapprove' }, [FAILED]: { [REVIEW]: 'retry' } };
+const LABEL = { [REVIEW]: 'Approve', [READY]: 'Move back to review', [FAILED]: 'Move back to review' };
+
+let items = [], jobs = [], kind = 'all', current = null, dragged = null, stamped = null, last = '', moves = 0;
+let toastTimer, moveTimer;
+const saving = new Set();
+
+const inKind = i => kind === 'all' || i.kind === kind;
+const find = f => items.find(i => i.file === f);
+const words = i => i.quote || i.title.split(' | ')[0] || i.file;
+const target = i => Object.keys(MOVES[i.status] || {})[0];
+const canMove = i => !!target(i) && !saving.has(i.file) && !(i.missing && i.status === REVIEW);
+function inColumn(status) {
+  if (status === 'making') return jobs.filter(inKind);
+  const list = items.filter(i => i.status === status && inKind(i));
+  return status === DONE ? list.sort((a, b) => b.uploaded.localeCompare(a.uploaded)) : list;
+}
+
+function el(tag, props = {}, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+}
+
+/* ---------- board ---------- */
+function drawKinds() {
+  segments($('kinds'), [['all', 'All'], ['short', 'Shorts'], ['video', 'Videos']], kind, v => { kind = v; draw(); });
+}
+
+function card(i) {
+  const pic = el('div', { className: 'pic' });
+  if (!i.missing) pic.append(el('img', { src: '/thumb/' + encodeURIComponent(i.file), alt: '', loading: 'lazy', draggable: false, onerror() { this.remove(); } }));
+  if (i.status === READY) pic.append(el('span', { className: 'seal' + (stamped === i.file ? ' press' : ''), textContent: 'Approved' }));
+
+  const note = i.status === DONE ? [i.privacy, i.uploaded.slice(0, 16)].filter(Boolean).join(', ')
+    : i.file + (i.missing ? ' is missing from the to-upload folder' : '');
+  const text = [el('span', { className: 'words', textContent: words(i) }), el('small', { textContent: note })];
+  if (i.status === FAILED && i.error) text.push(el('small', { textContent: i.error }));
+
+  let open;
+  if (i.status === DONE) {
+    open = el(/^https:\/\//.test(i.url) ? 'a' : 'div', { className: 'open' }, ...text);
+    if (open.tagName === 'A') Object.assign(open, { href: i.url, target: '_blank', rel: 'noopener', draggable: false });
+  } else {      // not a <button>: some browsers cannot start a drag from one
+    open = el('div', { className: 'open', tabIndex: 0 }, ...text);
+    open.setAttribute('role', 'button');
+    open.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); show(i.file, true); } };
+  }
+  open.dataset.key = 'open ' + i.file;
+
+  const box = el('li', { className: 'card' }, pic, open);
+  box.classList.toggle('wide', i.kind === 'video');
+  box.classList.toggle('saving', saving.has(i.file));
+  if (i.status === DONE) return box;
+
+  const move = el('button', { className: 'soft move', textContent: LABEL[i.status], disabled: !canMove(i), onclick: () => change(i.file, target(i)) });
+  move.dataset.key = 'move ' + i.file;
+  move.setAttribute('aria-label', `${LABEL[i.status]}: ${i.file}`);
+  box.append(el('div', { className: 'moves' }, move));
+  box.onclick = e => { if (!e.target.closest('.move')) show(i.file, true); };
+  box.draggable = canMove(i);
+  box.ondragstart = e => {
+    dragged = i.file;
+    e.dataTransfer.setData('text/plain', i.file);
+    e.dataTransfer.effectAllowed = 'move';
+    setTimeout(() => {      // changing the page inside dragstart can cancel the drag
+      if (dragged !== i.file) return;
+      box.classList.add('lifted');
+      $('board').classList.add('dragging');
+      document.querySelector(`.column[data-status="${target(i)}"]`)?.classList.add('target');
+    });
+  };
+  box.ondragend = () => { dragged = null; draw(); };
+  return box;
+}
+
+function column(c) {
+  const list = inColumn(c.status);
+  const cards = el('ul', { className: 'cards' }, ...(list.length ? list.map(c.status === 'making' ? jobCard : card) : [el('li', { className: 'none', textContent: c.none })]));
+  const box = el('section', { className: 'column glass' },
+    el('header', {}, el('h2', { textContent: c.name }, el('span', { textContent: list.length }))), cards);
+  box.dataset.status = c.status;
+  box.setAttribute('aria-label', c.name);
+  const accepts = () => dragged && find(dragged) && target(find(dragged)) === c.status;
+  box.ondragover = e => { if (accepts()) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; box.classList.add('over'); } };
+  box.ondragleave = e => { if (!box.contains(e.relatedTarget)) box.classList.remove('over'); };
+  box.ondrop = e => { if (accepts()) { e.preventDefault(); const f = dragged; dragged = null; change(f, c.status); } };
+  return box;
+}
+
+function draw() {
+  const scroll = {}, left = $('board').scrollLeft, key = document.activeElement?.dataset?.key;
+  for (const s of document.querySelectorAll('.column')) scroll[s.dataset.status] = s.querySelector('.cards').scrollTop;
+  drawKinds();
+  $('board').classList.remove('dragging');
+  $('board').replaceChildren(...COLUMNS.filter(c => !c.optional || inColumn(c.status).length).map(column));
+  for (const s of document.querySelectorAll('.column')) s.querySelector('.cards').scrollTop = scroll[s.dataset.status] || 0;
+  $('board').scrollLeft = left;
+  if (key) document.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+  stamped = null;
+  // The room is lit by the artwork that is next in line.
+  const art = [REVIEW, READY, DONE].flatMap(s => items.filter(i => i.status === s && !i.missing))[0];
+  const url = art ? `url("/thumb/${encodeURIComponent(art.file)}")` : '';
+  if ($('ambient').style.backgroundImage !== url) $('ambient').style.backgroundImage = url;
+}
+
+/* ---------- player ---------- */
+function drawViewer() {
+  const i = find(current);
+  if (!i) return;
+  const approved = i.status === READY;
+  $('words').textContent = words(i);
+  $('act').textContent = LABEL[i.status] || 'Uploaded';
+  $('act').className = i.status === REVIEW ? '' : 'back';
+  $('act').disabled = !canMove(i);
+  $('skip').hidden = inColumn(i.status).length < 2;
+  $('stamp').hidden = !approved;
+  $('after').textContent = approved ? 'Waiting for the next upload run, which takes the lowest number first.'
+    : i.status === REVIEW ? 'Approving lets the next upload run publish it.' : '';
+  const facts = [['Upload error', i.status === FAILED ? i.error : ''],
+    ['File', i.file + (i.missing ? ' (missing from the to-upload folder)' : '')],
+    ['YouTube title', i.title + (i.title.includes('…') ? ' (shortened to fit 100 characters)' : '')],
+    ['Format', i.format], ['Music', i.music], ['Made', i.created], ['Source', i.source]];
+  $('facts').replaceChildren(...facts.filter(f => f[1]).flatMap(([k, v]) =>
+    [el('dt', { textContent: k }), el('dd', { textContent: v })]));
+}
+
+function show(file, play) {
+  clearTimeout(moveTimer);
+  const i = find(file), v = $('player');
+  if (!i) return $('viewer').close();
+  $('stamp').classList.remove('press');
+  const changed = file !== current;
+  if (changed) {
+    current = file;
+    v.pause();
+    if (!i.missing) {
+      v.poster = '/thumb/' + encodeURIComponent(file);   // the videos fade in from black
+      v.src = '/media/' + encodeURIComponent(file);
+      if (play) v.play().catch(() => {});
+    } else { v.removeAttribute('src'); v.removeAttribute('poster'); v.load(); }
+  }
+  drawViewer();
+  if (!$('viewer').open) { $('viewer').showModal(); $('viewer').append($('toast')); }
+  if (changed) $('inside').focus({ preventScroll: true });   // never on Approve: Space must play or pause, not approve
+}
+
+$('viewer').onclose = () => {
+  clearTimeout(moveTimer);
+  const v = $('player');
+  v.pause(); v.removeAttribute('src'); v.removeAttribute('poster'); v.load();
+  document.body.append($('toast'));      // while the player is open, only things inside it can be clicked
+  const file = current;
+  current = null;
+  document.querySelector(`[data-key="${CSS.escape('open ' + file)}"]`)?.focus({ preventScroll: true });
+};
+$('viewer').onclick = e => { if (e.target === $('viewer')) $('viewer').close(); };
+$('close').onclick = () => $('viewer').close();
+
+function step(by) {
+  const i = find(current);
+  if (!i) return;
+  const s = inColumn(i.status), at = s.indexOf(i);
+  if (s.length > 1) show(s[(at + by + s.length) % s.length].file, true);
+}
+
+function toast(text, undo) {
+  clearTimeout(toastTimer);
+  const [span, button] = $('toast').children;
+  span.textContent = text;
+  button.hidden = !undo;
+  button.onclick = undo || null;
+  $('toast').hidden = false;
+  toastTimer = setTimeout(() => $('toast').hidden = true, undo ? 9000 : 12000);
+}
+
+/* ---------- saving ---------- */
+async function change(file, to) {
+  const i = find(file), from = i?.status, action = MOVES[from]?.[to];
+  if (!action || saving.has(file)) return;
+  const order = inColumn(from), at = order.indexOf(i);
+  const next = (order[at + 1] || order[at - 1])?.file ?? null;
+  // Move the card at once; it goes back if the tracker could not be saved.
+  saving.add(file);
+  moves++;
+  i.status = to; last = '';
+  if (to === READY) stamped = file;
+  draw();
+  if (current === file) { $('player').pause(); drawViewer(); if (to === READY) $('stamp').classList.add('press'); }
+  let error = '', conflict = false;
+  try {
+    const r = await fetch('/api/status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ file, action }) });
+    const answer = await r.json();
+    if (!r.ok) { error = answer.error; conflict = r.status === 409; }
+  } catch { error = 'The review page can't be reached. Check that it is running, then reload.'; }
+  saving.delete(file);
+  if (error) i.status = from;
+  draw();
+  if (current === file) {
+    drawViewer();
+    if (!error) moveTimer = setTimeout(() => { if (current === file) next && find(next)?.status === from ? show(next, true) : $('viewer').close(); }, to === READY ? 800 : 0);
+  }
+  if (error) { toast(error); if (conflict) refresh(); return; }
+  if (to === READY) toast(`${file} approved.`, () => { $('toast').hidden = true; change(file, REVIEW); });
+  else toast(`${file} moved back to review.`);
+}
+
+async function refresh() {
+  if (saving.size || dragged) return;
+  const before = moves;
+  let data;
+  try { data = await (await fetch('/api/items')).json(); } catch { return; }
+  if (saving.size || dragged) return;
+  if (before !== moves) return refresh();      // read before a card was moved: too old to show
+  if (!data.items) { if (data.error) toast(data.error); return; }
+  const text = JSON.stringify(data);
+  if (text === last) return;      // nothing new: leave the board alone
+  last = text;
+  items = data.items;
+  $('notice').hidden = !data.untracked.length;
+  $('notice').firstChild.textContent = `Not in the tracker yet: ${data.untracked.join(', ')}. Close the tracker in Excel, then add ${data.untracked.length > 1 ? 'them' : 'it'} here.`;
+  draw();
+  const i = find(current);
+  if (current && (!i || i.status === DONE)) { $('viewer').close(); toast('That file was just uploaded or removed from the queue.'); } else drawViewer();
+}
+
+$('act').onclick = () => { const i = find(current); if (i) change(i.file, target(i)); };
+$('skip').onclick = () => step(1);
+
+addEventListener('keydown', e => {
+  if (!$('viewer').open || e.ctrlKey || e.metaKey || e.altKey) return;
+  const i = find(current), v = $('player'), a = e.key.toLowerCase() === 'a';
+  if (a && !e.repeat && i?.status === REVIEW && canMove(i)) change(i.file, READY);
+  else if (e.key === 'ArrowDown') step(1);
+  else if (e.key === 'ArrowUp') step(-1);
+  else if (e.key === ' ' && e.target.tagName !== 'BUTTON' && e.target !== v && i) v.paused ? v.play() : v.pause();
+  else return;
+  e.preventDefault();
+}, true);
+
+/* ---------- make a short or a video ---------- */
+const STILL = ['png', 'jpg', 'jpeg', 'webp'], MOVING = ['gif', 'mp4'], AUDIO = ['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac'];
+const LENGTHS = [['hour', '1 hour'], ['songs', 'Same as the music']];
+let draft = null, sending = '';
+const ext = f => f.name.split('.').pop().toLowerCase();
+const fresh = () => ({ picture: null, songs: [], kind: 'short', length: 'hour', typed: false });
+
+function segments(box, options, value, pick, off = {}) {
+  const at = [...box.children].indexOf(document.activeElement);
+  box.replaceChildren(...options.map(([v, label]) => {
+    const b = el('button', { type: 'button', textContent: label, disabled: (sending && box !== $('kinds')) || !!off[v], title: off[v] || '', onclick: () => pick(v) });
+    b.setAttribute('aria-pressed', v === value);
+    return b;
+  }));
+  if (at >= 0) box.children[at].focus();
+}
+
+function addFiles(list) {
+  if (sending || !list.length) return;
+  draft ??= fresh();
+  const bad = [];
+  let pictures = 0;
+  for (const f of list) {
+    if (AUDIO.includes(ext(f))) { if (!draft.songs.some(s => s.name === f.name && s.size === f.size)) draft.songs.push(f); }
+    else if ([...STILL, ...MOVING].includes(ext(f))) {
+      if (pictures++) continue;
+      draft.picture = f;
+      if (!draft.typed) $('title').value = f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+      showCrop(f);
+    } else bad.push(f.name);
+  }
+  // A moving picture or several songs can only be a long video.
+  if (draft.songs.length > 1 || (draft.picture && MOVING.includes(ext(draft.picture)))) draft.kind = 'video';
+  problem(bad.length ? `${bad.join(', ')} can't be used. Pictures: PNG, JPG, WEBP, GIF or MP4. Music: MP3, WAV, M4A, AAC, OGG or FLAC.`
+    : pictures > 1 ? 'Only the first picture was added. Each short or video uses one.' : '');
+  drawMake();
+}
+
+function showCrop(f) {
+  const before = $('crop').firstChild;
+  if (before?.src) URL.revokeObjectURL(before.src);
+  const src = URL.createObjectURL(f);
+  $('crop').replaceChildren(ext(f) === 'mp4' ? el('video', { src, muted: true, loop: true, autoplay: true, playsInline: true })
+                                             : el('img', { src, alt: 'How the picture will be cropped' }));
+}
+
+function problem(text) { $('problem').textContent = text; $('problem').hidden = !text; }
+
+function drawMake() {
+  $('start').hidden = !!draft;
+  $('form').hidden = !draft;
+  if (!draft) return;
+  const long = draft.kind === 'video', moving = draft.picture && MOVING.includes(ext(draft.picture)), n = draft.songs.length;
+  $('make').classList.toggle('long', long);
+  if (!draft.picture) $('crop').replaceChildren(el('button', { textContent: 'Add a picture', onclick: () => $('files').click() }));
+  segments($('make-kind'), [['short', 'Short'], ['video', 'Long video']], draft.kind, v => { draft.kind = v; problem(''); drawMake(); },
+    { short: moving ? 'A short needs a still picture' : n > 1 ? 'A short uses one song' : '' });
+  $('title-label').textContent = long ? 'Title' : 'Quote (becomes the YouTube title)';
+  $('length-box').hidden = !long;
+  segments($('length'), LENGTHS, draft.length, v => { draft.length = v; drawMake(); });
+  $('songs').replaceChildren(...[...draft.songs].sort((a, b) => a.name.localeCompare(b.name)).map(s => {
+    const b = el('button', { type: 'button', textContent: 'Remove', disabled: !!sending, onclick: () => { draft.songs = draft.songs.filter(x => x !== s); drawMake(); } });
+    b.setAttribute('aria-label', 'Remove ' + s.name);
+    return el('li', {}, el('span', { textContent: s.name, title: s.name }), b);
+  }));
+  $('music-say').textContent = !long ? (n ? '' : 'No music added, so a song from your shorts library will play.')
+    : !n ? 'Add at least one song.' : (n > 1 ? 'Played in name order' : 'Plays') + (draft.length === 'hour' ? (n > 1 ? ' and repeated for 1 hour.' : ' on repeat for 1 hour.') : n > 1 ? '.' : ' once.');
+  $('music-say').hidden = !$('music-say').textContent;
+  $('generate').textContent = sending || (long ? 'Generate video' : 'Generate short');
+  $('generate').disabled = !!sending || !draft.picture || (long && !n) || !$('title').value.trim();
+  for (const id of ['title', 'add-music', 'clear']) $(id).disabled = !!sending;
+  $('sending').hidden = sending !== 'Uploading';
+}
+
+function upload(job, file, onsent) {
+  return new Promise((done, fail) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', `/api/upload?job=${job}&name=${encodeURIComponent(file.name)}`);
+    x.upload.onprogress = e => onsent(e.loaded);
+    x.onload = () => { let a = {}; try { a = JSON.parse(x.response); } catch {} x.status === 200 ? done(a) : fail(new Error(a.error || 'The upload failed. Try again.')); };
+    x.onerror = () => fail(new Error(`${file.name} could not be uploaded. Check that the review page is still running, then try again.`));
+    x.send(file);
+  });
+}
+
+async function generate() {
+  if (sending || $('generate').disabled) return;
+  sending = 'Uploading'; problem(''); $('sending').value = 0; drawMake();
+  const id = [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const files = [draft.picture, ...draft.songs], total = files.reduce((t, f) => t + f.size, 0) || 1;
+  try {
+    let before = 0;
+    for (const f of files) { await upload(id, f, sent => $('sending').value = (before + sent) / total); before += f.size; }
+    sending = 'Checking files'; drawMake();
+    const r = await fetch('/api/create', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, kind: draft.kind, title: $('title').value.trim(), length: draft.length }) });
+    const a = await r.json();
+    if (!r.ok) throw new Error(a.error);
+    sending = '';
+    clearMake();
+    takeJobs(a.jobs);
+  } catch (e) {
+    sending = '';
+    problem(e instanceof TypeError ? 'The review page can't be reached. Check that it is running, then reload.' : e.message);
+    drawMake();
+  }
+}
+
+function clearMake() {
+  const c = $('crop').firstChild;
+  if (c?.src) URL.revokeObjectURL(c.src);
+  $('crop').replaceChildren(); $('title').value = ''; draft = null; problem(''); drawMake();
+}
+
+$('choose').onclick = $('add-music').onclick = () => $('files').click();
+$('files').accept = [...STILL, ...MOVING, ...AUDIO].map(e => '.' + e).join();
+$('files').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+$('title').oninput = () => { draft.typed = true; drawMake(); };
+$('title').onkeydown = e => { if (e.key === 'Enter') generate(); };
+$('generate').onclick = generate;
+$('clear').onclick = clearMake;
+
+// Files can be dropped anywhere on the page. Cards being dragged carry no files.
+const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files') && !$('viewer').open;
+addEventListener('dragover', e => { if (hasFiles(e)) { e.preventDefault(); $('make').classList.add('target'); } });
+addEventListener('dragleave', e => { if (!e.relatedTarget) $('make').classList.remove('target'); });
+addEventListener('drop', e => { if (hasFiles(e)) { e.preventDefault(); $('make').classList.remove('target'); addFiles([...e.dataTransfer.files]); } });
+
+/* ---------- what is being made ---------- */
+const says = j => j.state === 'waiting' ? 'Waiting for its turn'
+  : j.state === 'failed' ? j.error
+  : j.percent == null ? (j.kind === 'short' ? 'Making the short, about a minute' : 'Preparing')
+  : `${j.percent}% done` + (j.left ? (j.left < 90 ? ', about a minute left' : `, about ${Math.round(j.left / 60)} minutes left`) : '');
+
+function jobCard(j) {
+  const text = el('div', { className: 'open' }, el('span', { className: 'words', textContent: j.title }), el('small', { textContent: says(j) }));
+  if (j.state === 'working') text.append(progressBar(j));
+  const box = el('li', { className: 'card job' },
+    el('div', { className: 'pic' }, el('img', { src: '/jobthumb/' + j.id, alt: '', draggable: false, onerror() { this.remove(); } })), text);
+  box.dataset.job = j.id;
+  box.classList.toggle('wide', j.kind === 'video');
+  const buttons = [];
+  if (j.state === 'failed') buttons.push(['retry', 'Try again']);
+  if (j.state !== 'working') buttons.push(['remove', 'Remove']);
+  if (buttons.length) box.append(el('div', { className: 'moves' }, ...buttons.map(([action, label]) => {
+    const b = el('button', { className: 'soft', textContent: label, onclick: () => jobAction(j.id, action) });
+    b.dataset.key = action + ' ' + j.id;
+    b.setAttribute('aria-label', `${label}: ${j.title}`);
+    return b;
+  })));
+  return box;
+}
+
+function progressBar(j) {
+  const p = el('progress', { max: 100 });
+  if (j.percent != null) p.value = j.percent;
+  p.setAttribute('aria-label', 'Progress');
+  return p;
+}
+
+async function jobAction(id, action) {
+  try {
+    const r = await fetch('/api/job', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, action }) });
+    const a = await r.json();
+    if (r.ok) takeJobs(a.jobs); else { toast(a.error); pollJobs(); }
+  } catch { toast('The review page can't be reached. Check that it is running, then reload.'); }
+}
+
+const announced = new Set();
+let firstJobs = true, jobTimer;
+function takeJobs(all) {
+  for (const j of all) if (j.state === 'done' && !announced.has(j.id)) {
+    announced.add(j.id);
+    if (!firstJobs) { toast(j.warning ? `${j.file} is made. ${j.warning}` : `${j.file} is ready to review.`); refresh(); }
+  }
+  firstJobs = false;
+  const now = all.filter(j => j.state !== 'done'), shape = list => list.map(j => j.id + j.state).join();
+  const same = shape(now) === shape(jobs);
+  jobs = now;
+  if (!same && !dragged) draw();
+  else for (const j of jobs) {      // only the progress moved: leave the rest of the board alone
+    const box = document.querySelector(`[data-job="${j.id}"]`);
+    if (!box || j.state !== 'working') continue;
+    box.querySelector('small').textContent = says(j);
+    box.querySelector('progress')?.replaceWith(progressBar(j));
+  }
+  clearTimeout(jobTimer);
+  if (jobs.some(j => j.state !== 'failed')) jobTimer = setTimeout(pollJobs, 3000);
+}
+
+async function pollJobs() {
+  try { takeJobs((await (await fetch('/api/jobs')).json()).jobs); }
+  catch { clearTimeout(jobTimer); jobTimer = setTimeout(pollJobs, 10000); }
+}
+
+$('notice').lastElementChild.onclick = async e => {
+  e.target.disabled = true;
+  try {
+    const r = await fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    const a = await r.json();
+    toast(r.ok ? 'Added to the tracker.' : a.error.includes('open in Excel') ? 'The tracker is still open in Excel. Close it there and try again.' : a.error);
+    await refresh();
+  } finally { $('notice').lastElementChild.disabled = false; }
+};
+
+drawMake();
+refresh();
+pollJobs();
+setInterval(() => { if (!document.hidden) { refresh(); if (!jobs.length) pollJobs(); } }, 15000);
+addEventListener('focus', () => { refresh(); });
+</script>
+</body>
+</html>

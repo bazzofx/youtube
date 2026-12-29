@@ -18,4 +18,4 @@ rem
 rem  target_duration in manifest.txt also triggers the repeat-to-length
 rem  behavior (renders once, then concatenates copies - no re-encode).
 rem ============================================================
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0buildVideo.ps1" %*
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\buildVideo.ps1" %*

@@ -1,0 +1,12 @@
+{
+  "privacy": "private",
+  "categoryId": "10",
+  "madeForKids": false,
+  "containsSyntheticMedia": true,
+  "defaultLanguage": "en",
+  "playlist": null,
+  "tagsFile": "tags.txt",
+  "descriptionTemplate": "description.txt",
+  "shortDescriptionTemplate": "description_short.txt",
+  "credentialsDir": "%USERPROFILE%\\.zenwarrior\\youtube"
+}

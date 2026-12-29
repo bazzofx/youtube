@@ -1,33 +1,65 @@
 # ============================================================
 # ZenWarriorSounds - what NOT to push to GitHub
-# Keeps git for project logic + config, not for media output.
+# The repo is PUBLIC: it holds the scripts, skills, docs and
+# visual library. Media output, music and personal data stay local.
 # ============================================================
 
-# --- Finished renders: 1-hour videos are 1 GB+ (GitHub hard
-#     limit is 100 MB per file - these can NEVER be pushed) ---
-video*/final/
+# --- Secrets and settings ---
+.env
+.env.*
+!.env.example
+client_secret*.json
+token*.json
+.claude/settings.local.json
 
-# --- Work/scratch: master chunks, previews, ffmpeg logs,
-#     temp bat files ---
-video*/work/
+# --- Tracker: links to private and unlisted videos ---
+*.xlsx
+*.lock
 
-# --- Music: per-project copies AND the master library.
-#     Large, and much of it is licensed audio - keep out of git ---
-video*/songs/
-_library/songs/
+# --- Videos and shorts, in every stage (12 GB+; GitHub's limit is 100 MB per file) ---
+/archive/
+/dropOff/
+/finalVideos/
+/to-upload/
+/webUploads/
+# build workspaces video1/, video2/ ... The leading / and the digit matter:
+# a plain "video*" would also hide .claude/skills/video-create/
+/video[0-9]*/
+/shorts/final/
+/shorts/work/
 
-# --- OS / editor junk ---
+# --- Music: much of it is licensed, so no audio anywhere ---
+/_library/songs/
+/_library/shortsMusic/
+*.mp3
+*.wav
+*.m4a
+*.aac
+*.ogg
+*.flac
+*.wma
+
+# --- Old copy of _library/overlays plus audio ---
+/ffmpeg/
+
+# --- Runtime font copy (makeShort.ps1 recreates it from the system font) ---
+/shorts/fonts/
+
+# --- Generated files and OS junk ---
+__pycache__/
+*.pyc
+*.log
+*.tmp
+*.part
+~$*
 Thumbs.db
 Desktop.ini
 .DS_Store
-*.log
+/False/
 
-# --- Secrets ---
-.env
-
-# --- Notes ---------------------------------------------------
-# _library/backgrounds/  -> tracked (small, visual identity)
-# _library/overlays/     -> tracked (loops; drop with:
-#                            git rm -r --cached _library/overlays
-#                            and add _library/overlays/ above)
-# publish/               -> tracked (thumbnails/titles/descriptions)
+# --- Kept in git on purpose ----------------------------------
+# _library/backgrounds/   small, visual identity
+# _library/overlays/      loops used by the builder (49 MB)
+# _library/fonts/         used by _tools/makeShort.ps1
+# youtubeSettings/        channel banner and profile pictures
+# .claude/ .agents/ .codex/   the skills

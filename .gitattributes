@@ -1,0 +1,2 @@
+# These run on Linux
+docker/** text eol=lf
