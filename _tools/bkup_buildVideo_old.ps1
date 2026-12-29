@@ -66,8 +66,10 @@ if (-not (Test-Path $manifest)) { throw "manifest.txt missing in $proj" }
 $meta = @{}
 $songs = @()
 foreach ($line in (Get-Content $manifest)) {
-    $t = $line.Trim()
-    if (-not $t -or $t.StartsWith("#")) { continue }
+    # strip inline comments: anything from a '#' (preceded by space or line start) to EOL
+    $t = $line -replace '\s*#.*$', ''
+    $t = $t.Trim()
+    if (-not $t) { continue }
     if ($t -match '^songs\s*:\s*$') { continue }                       # section header
     if ($t -match '^([A-Za-z_]+)\s*=\s*(.+)$') { $meta[$matches[1]] = $matches[2].Trim(); continue }
     if ($t -match '^-\s*(.+)$') { $songs += $matches[1].Trim(); continue }
